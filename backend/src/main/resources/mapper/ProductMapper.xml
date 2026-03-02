@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.smart.serve.mapper.ProductMapper">
+
+    <resultMap id="BaseResultMap" type="com.smart.serve.entity.Product">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="creem_product_id" property="creemProductId" jdbcType="VARCHAR"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="credits" property="credits" jdbcType="INTEGER"/>
+        <result column="price" property="price" jdbcType="INTEGER"/>
+        <result column="currency" property="currency" jdbcType="VARCHAR"/>
+        <result column="is_active" property="isActive" jdbcType="BOOLEAN"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.smart.serve.entity.Product" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product (creem_product_id, name, credits, price, currency, is_active, created_at, updated_at)
+        VALUES (#{creemProductId}, #{name}, #{credits}, #{price}, #{currency}, #{isActive}, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+    </insert>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM product WHERE id = #{id}
+    </select>
+
+    <select id="findByCreemProductId" resultMap="BaseResultMap">
+        SELECT * FROM product WHERE creem_product_id = #{creemProductId}
+    </select>
+
+    <select id="findAllActive" resultMap="BaseResultMap">
+        SELECT * FROM product WHERE is_active = true ORDER BY price ASC
+    </select>
+
+    <update id="update" parameterType="com.smart.serve.entity.Product">
+        UPDATE product
+        SET creem_product_id = #{creemProductId},
+            name = #{name},
+            credits = #{credits},
+            price = #{price},
+            currency = #{currency},
+            is_active = #{isActive},
+            updated_at = UTC_TIMESTAMP()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

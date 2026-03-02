@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.smart.serve.mapper.VoiceTaskMapper">
+
+    <resultMap id="VoiceTaskMap" type="com.smart.serve.entity.VoiceTask">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="model_id" property="modelId" />
+        <result column="task_type" property="taskType" />
+        <result column="status" property="status" />
+        <result column="request_params" property="requestParams" />
+        <result column="priority" property="priority" />
+        <result column="result_asset_id" property="resultAssetId" />
+        <result column="error_message" property="errorMessage" />
+        <result column="retry_count" property="retryCount" />
+        <result column="max_retries" property="maxRetries" />
+        <result column="credits_used" property="creditsUsed" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <insert id="insert" parameterType="com.smart.serve.entity.VoiceTask" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO voice_task (
+            user_id, model_id, task_type, status, request_params, priority, retry_count, max_retries, credits_used, created_at, updated_at
+        ) VALUES (
+            #{userId}, #{modelId}, #{taskType}, #{status}, #{requestParams}, #{priority}, #{retryCount}, #{maxRetries}, #{creditsUsed}, UTC_TIMESTAMP(), UTC_TIMESTAMP()
+        )
+    </insert>
+
+    <select id="findById" resultMap="VoiceTaskMap">
+        SELECT * FROM voice_task WHERE id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE voice_task SET status = #{status}, updated_at = UTC_TIMESTAMP() WHERE id = #{id}
+    </update>
+
+    <update id="updateResult">
+        UPDATE voice_task 
+        SET result_asset_id = #{resultAssetId}, status = #{status}, updated_at = UTC_TIMESTAMP() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateResultWithCredits">
+        UPDATE voice_task 
+        SET result_asset_id = #{resultAssetId}, status = #{status}, credits_used = #{creditsUsed}, updated_at = UTC_TIMESTAMP() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateError">
+        UPDATE voice_task 
+        SET error_message = #{errorMessage}, status = #{status}, retry_count = #{retryCount}, updated_at = UTC_TIMESTAMP() 
+        WHERE id = #{id}
+    </update>
+
+    <select id="findPendingTasks" resultMap="VoiceTaskMap">
+        SELECT * FROM voice_task 
+        WHERE status = 'PENDING'
+        ORDER BY priority DESC, created_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findByStatusAndPage" resultMap="VoiceTaskMap">
+        SELECT * FROM voice_task
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM voice_task
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="countActiveTasks" resultType="long">
+        SELECT COUNT(*) FROM voice_task 
+        WHERE user_id = #{userId} AND status IN ('PENDING', 'PROCESSING')
+    </select>
+
+</mapper>

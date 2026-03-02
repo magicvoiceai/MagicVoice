@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.serve.mapper.UserAssetMapper">
+
+    <resultMap id="BaseResultMap" type="com.smart.serve.entity.UserAsset">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="asset_type" property="assetType"/>
+        <result column="asset_path" property="assetPath"/>
+        <result column="asset_name" property="assetName"/>
+        <result column="asset_size" property="assetSize"/>
+        <result column="sha256" property="sha256"/>
+        <result column="metadata" property="metadata"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, asset_type, asset_path, asset_name, asset_size, sha256, metadata, created_at, updated_at
+    </sql>
+
+    <insert id="insert" parameterType="com.smart.serve.entity.UserAsset" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_assets (user_id, asset_type, asset_path, asset_name, asset_size, sha256, metadata, created_at, updated_at)
+        VALUES (#{userId}, #{assetType}, #{assetPath}, #{assetName}, #{assetSize}, #{sha256}, #{metadata}, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+    </insert>
+
+    <select id="findBySha256" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_assets
+        WHERE sha256 = #{sha256}
+    </select>
+
+    <select id="findBySha256AndUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_assets
+        WHERE sha256 = #{sha256} AND user_id = #{userId}
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_assets
+        WHERE id = #{id}
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM user_assets
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

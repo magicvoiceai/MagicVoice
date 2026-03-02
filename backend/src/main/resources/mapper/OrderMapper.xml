@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.smart.serve.mapper.OrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.smart.serve.entity.Order">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="product_id" property="productId" jdbcType="BIGINT"/>
+        <result column="creem_checkout_id" property="creemCheckoutId" jdbcType="VARCHAR"/>
+        <result column="creem_order_id" property="creemOrderId" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="INTEGER"/>
+        <result column="currency" property="currency" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.smart.serve.entity.Order" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (user_id, product_id, creem_checkout_id, creem_order_id, amount, currency, status, created_at, updated_at)
+        VALUES (#{userId}, #{productId}, #{creemCheckoutId}, #{creemOrderId}, #{amount}, #{currency}, #{status}, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+    </insert>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM orders WHERE id = #{id}
+    </select>
+
+    <select id="findByCreemCheckoutId" resultMap="BaseResultMap">
+        SELECT * FROM orders WHERE creem_checkout_id = #{creemCheckoutId}
+    </select>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM orders WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+
+    <select id="findByUserIdWithPaging" resultMap="BaseResultMap">
+        SELECT * FROM orders WHERE user_id = #{userId} ORDER BY created_at DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM orders WHERE user_id = #{userId}
+    </select>
+
+    <select id="findPendingOrdersBefore" resultMap="BaseResultMap">
+        SELECT * FROM orders
+        WHERE status = #{status}
+        AND created_at &lt; #{time}
+        ORDER BY created_at ASC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE orders
+        SET status = #{status},
+            creem_order_id = #{creemOrderId},
+            updated_at = UTC_TIMESTAMP()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatusIfPending">
+        UPDATE orders
+        SET status = #{status},
+            creem_order_id = #{creemOrderId},
+            updated_at = UTC_TIMESTAMP()
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="updateCreemCheckoutId">
+        UPDATE orders
+        SET creem_checkout_id = #{creemCheckoutId},
+            updated_at = UTC_TIMESTAMP()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

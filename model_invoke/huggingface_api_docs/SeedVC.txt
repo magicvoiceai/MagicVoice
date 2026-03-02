@@ -1,0 +1,71 @@
+from gradio_client import Client, handle_file
+
+client = Client("smartwang/seedvc")
+result = client.predict(
+		source_audio_path=handle_file('https://github.com/gradio-app/gradio/raw/main/test/test_files/audio_sample.wav'),
+		target_audio_path=handle_file('https://github.com/gradio-app/gradio/raw/main/test/test_files/audio_sample.wav'),
+		diffusion_steps=30,
+		length_adjust=1,
+		intelligebility_cfg_rate=0,
+		similarity_cfg_rate=0.7,
+		top_p=0.9,
+		temperature=1,
+		repetition_penalty=1,
+		convert_style=False,
+		anonymization_only=False,
+		api_name="/convert_v2"
+)
+print(result)
+Accepts 11 parameters:
+source_audio_path filepath Required
+
+The input value that is provided in the "Source Audio / 源音频" Audio component. The FileData class is a subclass of the GradioModel class that represents a file object within a Gradio interface. It is used to store file data and metadata when a file is uploaded. Attributes: path: The server file path where the file is stored. url: The normalized server URL pointing to the file. size: The size of the file in bytes. orig_name: The original filename before upload. mime_type: The MIME type of the file. is_stream: Indicates whether the file is a stream. meta: Additional metadata used internally (should not be changed).
+
+target_audio_path filepath Required
+
+The input value that is provided in the "Reference Audio / 参考音频" Audio component. The FileData class is a subclass of the GradioModel class that represents a file object within a Gradio interface. It is used to store file data and metadata when a file is uploaded. Attributes: path: The server file path where the file is stored. url: The normalized server URL pointing to the file. size: The size of the file in bytes. orig_name: The original filename before upload. mime_type: The MIME type of the file. is_stream: Indicates whether the file is a stream. meta: Additional metadata used internally (should not be changed).
+
+diffusion_steps float Default: 30
+
+The input value that is provided in the "Diffusion Steps / 扩散步数" Slider component.
+
+length_adjust float Default: 1
+
+The input value that is provided in the "Length Adjust / 长度调整" Slider component.
+
+intelligebility_cfg_rate float Default: 0
+
+The input value that is provided in the "Intelligibility CFG Rate" Slider component.
+
+similarity_cfg_rate float Default: 0.7
+
+The input value that is provided in the "Similarity CFG Rate" Slider component.
+
+top_p float Default: 0.9
+
+The input value that is provided in the "Top-p" Slider component.
+
+temperature float Default: 1
+
+The input value that is provided in the "Temperature" Slider component.
+
+repetition_penalty float Default: 1
+
+The input value that is provided in the "Repetition Penalty" Slider component.
+
+convert_style bool Default: False
+
+The input value that is provided in the "convert style/emotion/accent" Checkbox component.
+
+anonymization_only bool Default: False
+
+The input value that is provided in the "anonymization only" Checkbox component.
+
+Returns tuple of 2 elements
+[0] filepath
+
+The output value that appears in the "Stream Output Audio / 流式输出" Audio component.
+
+[1] filepath
+
+The output value that appears in the "Full Output Audio / 完整输出" Audio component.

@@ -1,0 +1,11 @@
+flask==2.3.3
+flask-cors==4.0.0
+torch==2.2.0
+transformers==4.36.0
+numpy==1.26.3
+requests==2.31.0
+python-dotenv==1.0.0
+scipy==1.11.4
+soundfile==0.12.1
+gradio_client==2.0.3
+
